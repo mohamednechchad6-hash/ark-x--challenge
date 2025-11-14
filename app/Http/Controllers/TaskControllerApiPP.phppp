@@ -1,0 +1,80 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\StoreTaskRequest;
+use App\Http\Requests\UpdateTaskRequest;
+use App\Models\Task;
+use App\Services\TaskServices;
+use Illuminate\Http\Request;
+
+class TaskControllerApi extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    protected $services;
+
+    public function __construct(TaskServices $services)
+    {
+        $this->services = $services;
+    }
+    public function index()
+    {
+        $tasks = $this->services->getAll();
+        return response()->json([
+            'Task' => 'success',
+            'Data' => $tasks
+        ]);
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(StoreTaskRequest $request)
+    {
+        $data = $request->validated();
+        $userId = auth()->id();
+        $tasks = $this->services->create($data, $userId);
+
+        return response()->json([
+            'Task' => 'create Task success',
+            'Data' => $tasks
+        ], 201);
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(string $id)
+    {
+        //
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(UpdateTaskRequest $request, string $id)
+    {
+        $data = $request->validated();
+        $tasks = $this->services->update($data, $id);
+
+        return response()->json([
+            'Tasks' => 'update Task success',
+            'data' => $data
+        ]);
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(string $id)
+    {
+        $this->services->delete($id);
+
+        return response()->json([
+            'Task' => 'Delete Tasks successfully'
+
+        ]);
+    }
+}
